@@ -277,8 +277,8 @@ const todoItemTypeLabel = type => {
   return '任务'
 }
 
-const BUG_STATUS_LABEL = { PENDING_FIX: '待修复', FIXING: '修复中', PENDING_VERIFY: '待验证', CLOSED: '已关闭' }
-const BUG_STATUS_BADGE = { FIXING: 'inProgress', PENDING_VERIFY: 'dueSoon', CLOSED: 'completed' }
+const BUG_STATUS_LABEL = { PENDING_FIX: '待修复', FIXING: '修复中', DEFERRED: '已延期', PENDING_VERIFY: '待验证', CLOSED: '已关闭' }
+const BUG_STATUS_BADGE = { FIXING: 'inProgress', DEFERRED: 'dueSoon', PENDING_VERIFY: 'dueSoon', CLOSED: 'completed' }
 const REQUIREMENT_STATUS_LABEL = { PENDING_REVIEW: '待评审', ACCEPTED: '已采纳', REJECTED: '已拒绝' }
 
 const requirementTypeLabel = type => dictStore.getDictLabel('requirementType', type) || type || '-'

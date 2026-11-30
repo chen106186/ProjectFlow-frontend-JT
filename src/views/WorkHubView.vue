@@ -195,8 +195,8 @@ const stats = [
   { key: 'blockedTasks', label: '阻塞任务' }, { key: 'overdueTasks', label: '逾期任务' }, { key: 'files', label: '项目附件' },
 ]
 const releaseStatus = { PLANNED: '计划中', READY: '已就绪', RELEASED: '已发布', CANCELLED: '已取消' }
-const bugStatusLabels = { PENDING_FIX: '待修复', FIXING: '修复中', PENDING_VERIFY: '待验证', CLOSED: '已关闭' }
-const bugStatusColors = { PENDING_FIX: 'gold', FIXING: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
+const bugStatusLabels = { PENDING_FIX: '待修复', FIXING: '修复中', DEFERRED: '已延期', PENDING_VERIFY: '待验证', CLOSED: '已关闭' }
+const bugStatusColors = { PENDING_FIX: 'gold', FIXING: 'orange', DEFERRED: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
 const releaseStatusOptions = Object.entries(releaseStatus).map(([value, label]) => ({ value, label }))
 const availableReleaseStatuses = computed(() => releaseStatusOptions.filter(option =>
   option.value !== 'RELEASED' || (releaseForm.id && overview.value.releases?.some(item => item.id === releaseForm.id && item.status === 'READY'))))

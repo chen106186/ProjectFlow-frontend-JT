@@ -667,7 +667,7 @@ const taskStatusFilters = computed(() => [{ label: '全部状态', value: '' }, 
 const personFilterOptions = computed(() => [{ label: '全部指定人', value: '' }, ...managerOptions.value])
 const bugPriorityLabels = { LOW: '轻微', MEDIUM: '一般', HIGH: '严重', URGENT: '致命' }
 const bugPriorityColors = { LOW: 'blue', MEDIUM: 'orange', HIGH: 'error', URGENT: 'red' }
-const bugStatusColors = { PENDING_FIX: 'gold', FIXING: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
+const bugStatusColors = { PENDING_FIX: 'gold', FIXING: 'orange', DEFERRED: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
 const bugSummary = computed(() => [{ key: 'pending', label: '待修复', value: bugSummaryStats.value.byStatus?.PENDING_FIX || 0, class: 'bug-submitted', icon: SendOutlined }, { key: 'verifying', label: '待验证', value: bugSummaryStats.value.byStatus?.PENDING_VERIFY || 0, class: 'bug-verifying', icon: FileDoneOutlined }, { key: 'closed', label: '已关闭', value: bugSummaryStats.value.byStatus?.CLOSED || 0, class: 'bug-closed', icon: CheckCircleOutlined }])
 const bugCardFilters = { pending: { status: 'PENDING_FIX' }, verifying: { status: 'PENDING_VERIFY' }, closed: { status: 'CLOSED' } }
 
@@ -693,6 +693,7 @@ const bugStatusFilters = [
   { label: '全部状态', value: '' },
   { label: '待修复', value: 'PENDING_FIX' },
   { label: '修复中', value: 'FIXING' },
+  { label: '已延期', value: 'DEFERRED' },
   { label: '待验证', value: 'PENDING_VERIFY' },
   { label: '已关闭', value: 'CLOSED' },
 ]

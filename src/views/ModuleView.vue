@@ -1170,8 +1170,8 @@ async function loadTasks() {
   }
 }
 
-const BUG_STATUS_LABELS = { PENDING_FIX: '待修复', FIXING: '修复中', PENDING_VERIFY: '待验证', CLOSED: '已关闭' }
-const BUG_STATUS_COLORS = { PENDING_FIX: 'orange', FIXING: 'blue', PENDING_VERIFY: 'purple', CLOSED: 'green' }
+const BUG_STATUS_LABELS = { PENDING_FIX: '待修复', FIXING: '修复中', DEFERRED: '已延期', PENDING_VERIFY: '待验证', CLOSED: '已关闭' }
+const BUG_STATUS_COLORS = { PENDING_FIX: 'orange', FIXING: 'blue', DEFERRED: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
 const BUG_PRIORITY_LABELS = { LOW: '轻微', MEDIUM: '一般', HIGH: '严重', URGENT: '致命' }
 const BUG_PRIORITY_COLORS = { LOW: 'blue', MEDIUM: 'orange', HIGH: 'error', URGENT: 'red' }
 

@@ -654,7 +654,7 @@ const taskStatusFilters = toOptions(['全部状态', '未开始', '进行中', '
 const personFilterOptions = toOptions(['全部负责人', '全部指定人', '张三', '李四', '王五'])
 const bugPriorityLabels = { LOW: '轻微', MEDIUM: '一般', HIGH: '严重', URGENT: '致命' }
 const bugPriorityColors = { LOW: 'blue', MEDIUM: 'orange', HIGH: 'error', URGENT: 'red' }
-const bugStatusColors = { PENDING_FIX: 'gold', FIXING: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
+const bugStatusColors = { PENDING_FIX: 'gold', FIXING: 'orange', DEFERRED: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
 const bugSummary = computed(() => [{ key: 'pending', label: '待修复', value: bugSummaryStats.value.byStatus?.PENDING_FIX || 0, class: 'bug-submitted', icon: SendOutlined }, { key: 'verifying', label: '待验证', value: bugSummaryStats.value.byStatus?.PENDING_VERIFY || 0, class: 'bug-verifying', icon: FileDoneOutlined }, { key: 'closed', label: '已关闭', value: bugSummaryStats.value.byStatus?.CLOSED || 0, class: 'bug-closed', icon: CheckCircleOutlined }])
 const bugColumns = [{ title: 'BUG ID', dataIndex: 'bugNo', width: 90 }, { title: '标题', dataIndex: 'title', width: 220 }, { title: '严重级别', dataIndex: 'severity', width: 100 }, { title: '状态', dataIndex: 'status', width: 100 }, { title: '指定人', dataIndex: 'assignee', width: 90 }, { title: '创建人', dataIndex: 'creator', width: 90 }]
 
@@ -664,6 +664,7 @@ const bugStatusFilters = [
   { label: '全部状态', value: '' },
   { label: '待修复', value: 'PENDING_FIX' },
   { label: '修复中', value: 'FIXING' },
+  { label: '已延期', value: 'DEFERRED' },
   { label: '待验证', value: 'PENDING_VERIFY' },
   { label: '已关闭', value: 'CLOSED' },
 ]

@@ -74,6 +74,9 @@
                   <a-tooltip v-if="!isClosedBug(record) && isBugCreator(record)" title="编辑">
                     <a-button type="link" size="small" class="bug-operation-button" aria-label="编辑" @click="handleEdit(record)"><EditOutlined /></a-button>
                   </a-tooltip>
+                  <a-tooltip v-if="isResolvedBug(record) && isBugCreator(record)" title="激活">
+                    <a-button type="link" size="small" class="bug-operation-button" aria-label="激活" @click="openActivateModal(record)"><RedoOutlined /></a-button>
+                  </a-tooltip>
                   <a-tooltip v-if="!isClosedBug(record) && isBugCreator(record)" title="关闭">
                     <a-button type="link" size="small" class="bug-operation-button" aria-label="关闭" danger @click="handleCloseBugFromList(record)"><CloseCircleOutlined /></a-button>
                   </a-tooltip>
@@ -133,6 +136,9 @@
                       </a-tooltip>
                       <a-tooltip v-if="!isClosedBug(record) && isBugCreator(record)" title="编辑">
                         <a-button type="link" size="small" class="bug-operation-button" aria-label="编辑" @click="handleEdit(record)"><EditOutlined /></a-button>
+                      </a-tooltip>
+                      <a-tooltip v-if="isResolvedBug(record) && isBugCreator(record)" title="激活">
+                        <a-button type="link" size="small" class="bug-operation-button" aria-label="激活" @click="openActivateModal(record)"><RedoOutlined /></a-button>
                       </a-tooltip>
                       <a-tooltip v-if="!isClosedBug(record) && isBugCreator(record)" title="关闭">
                         <a-button type="link" size="small" class="bug-operation-button" aria-label="关闭" danger @click="handleCloseBugFromList(record)"><CloseCircleOutlined /></a-button>
@@ -291,14 +297,14 @@
                     <a-button v-if="recordingFile" type="primary" :loading="recordingUploading" @click="handleUploadRecording">上传录屏</a-button>
                   </div>
                 </section>
-                <section v-if="isResolvedBug(selectedBug)" class="detail-section">
+                <section v-if="selectedBug.solution || isResolvedBug(selectedBug)" class="detail-section">
                   <h3>解决方案</h3>
                   <table class="native-info-table">
                     <tbody>
                       <tr>
                         <th>方案</th>
                         <td>{{ resolveSolutionLabels[selectedBug.solution] || selectedBug.solution || '-' }}</td>
-                        <th>解决日期</th>
+                        <th>{{ selectedBug.solution === 'DEFERRED' ? '预计日期' : '解决日期' }}</th>
                         <td>{{ selectedBug.resolvedDate || '-' }}</td>
                       </tr>
                     </tbody>
@@ -375,8 +381,9 @@
               <template v-if="!isResolvedBug(selectedBug)">
                 <a-button v-if="isBugCreator(selectedBug)" type="primary" @click="handleEditFromDetail">编辑 Bug</a-button>
                 <a-button @click="assignVisible = true">重新指派</a-button>
-                <a-button type="primary" class="resolve-button" @click="openResolveModal">解决</a-button>
+                <a-button type="primary" class="resolve-button" @click="openResolveModal">{{ isDeferredBug(selectedBug) ? '继续解决' : '解决' }}</a-button>
               </template>
+              <a-button v-else-if="isBugCreator(selectedBug)" type="primary" @click="openActivateModal(selectedBug)"><RedoOutlined />激活</a-button>
               <a-button v-if="isBugCreator(selectedBug)" danger :loading="closeLoading" @click="handleCloseBug">关闭 Bug</a-button>
             </template>
           </div>
@@ -390,12 +397,22 @@
         <a-form-item label="备注"><a-textarea v-model:value="assignState.reason" :rows="5" placeholder="请输入备注" /></a-form-item>
       </a-form>
     </a-modal>
+    <a-modal v-model:open="activateVisible" title="激活 Bug" :confirm-loading="activateLoading" ok-text="确认激活" cancel-text="取消" @ok="handleActivateConfirm">
+      <a-form :model="activateState" :label-col="{ span: 4 }" :wrapper-col="{ span: 20 }">
+        <a-form-item label="指派给">
+          <a-select v-model:value="activateState.assigneeId" :options="userOptions" placeholder="请选择处理人（可选）" allow-clear show-search option-filter-prop="label" />
+        </a-form-item>
+        <a-form-item label="激活原因">
+          <a-textarea v-model:value="activateState.reason" :rows="4" placeholder="请输入激活/打回原因（可选）" />
+        </a-form-item>
+      </a-form>
+    </a-modal>
     <a-modal v-model:open="resolveVisible" title="解决Bug" :width="760" :footer="null" destroy-on-close @after-close="resetResolveForm">
       <a-form ref="resolveFormRef" :model="resolveForm" :rules="resolveRules" :label-col="{ span: 4 }" :wrapper-col="{ span: 20 }" class="resolve-form">
         <a-form-item label="解决方案" name="solution">
           <a-select v-model:value="resolveForm.solution" :options="resolveSolutionOptions" placeholder="请选择解决方案" />
         </a-form-item>
-        <a-form-item label="解决日期" name="resolvedDate">
+        <a-form-item :label="resolveForm.solution === 'DEFERRED' ? '预计日期' : '解决日期'" name="resolvedDate">
           <a-date-picker v-model:value="resolveForm.resolvedDate" value-format="YYYY-MM-DD" style="width:100%" />
         </a-form-item>
         <a-form-item label="指派给">
@@ -452,8 +469,8 @@ const { exporting, exportRows } = useExport()
 const router = useRouter()
 const viewMode = computed(() => route.meta.bugView || 'list')
 
-const statusLabels = { PENDING_FIX: '待修复', FIXING: '修复中', PENDING_VERIFY: '待验证', CLOSED: '已关闭' }
-const statusColors = { PENDING_FIX: 'gold', FIXING: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
+const statusLabels = { PENDING_FIX: '待修复', FIXING: '修复中', DEFERRED: '已延期', PENDING_VERIFY: '待验证', CLOSED: '已关闭' }
+const statusColors = { PENDING_FIX: 'gold', FIXING: 'orange', DEFERRED: 'orange', PENDING_VERIFY: 'purple', CLOSED: 'green' }
 const priorityLabels = { LOW: '轻微', MEDIUM: '一般', HIGH: '严重', URGENT: '致命' }
 const priorityColors = { LOW: 'blue', MEDIUM: 'orange', HIGH: 'error', URGENT: 'red' }
 
@@ -464,6 +481,7 @@ const priorityOptions = [
 const priorityFilterOptions = priorityOptions
 const statusFilterOptions = [
   { label: '待修复', value: 'PENDING_FIX' },
+  { label: '已延期', value: 'DEFERRED' },
   { label: '待验证', value: 'PENDING_VERIFY' }, { label: '已关闭', value: 'CLOSED' },
 ]
 const groupOptions = [
@@ -534,6 +552,7 @@ const isClosedBug = bug => {
 }
 
 const isResolvedBug = bug => bug?.status === 'PENDING_VERIFY' || bug?.status === '待验证' || bug?.statusCode === 'PENDING_VERIFY'
+const isDeferredBug = bug => bug?.status === 'DEFERRED' || bug?.status === '已延期' || bug?.statusCode === 'DEFERRED'
 const isBugCreator = bug => Boolean(currentUserId.value) && String(bug?.creatorId) === String(currentUserId.value)
 
 const OPERATION_LABELS = {
@@ -900,6 +919,15 @@ const resolveSolutionOptions = [
 const resolveSolutionLabels = Object.fromEntries(resolveSolutionOptions.map(item => [item.value, item.label]))
 const solutionTagColor = solution => ({ RESOLVED: 'blue', DEFERRED: 'orange', WONT_FIX: 'default' })[solution] || 'geekblue'
 
+watch(() => resolveForm.solution, solution => {
+  if (!resolveVisible.value || !solution) return
+  if (solution === 'DEFERRED') {
+    resolveForm.assigneeId = selectedBug.value?.assigneeId
+  } else {
+    resolveForm.assigneeId = selectedBug.value?.creatorId || selectedBug.value?.assigneeId
+  }
+})
+
 const resetResolveForm = () => {
   Object.assign(resolveForm, createDefaultResolveForm())
   resolveEditorRef.value = undefined
@@ -913,6 +941,7 @@ const resolveLoading = ref(false)
 const handleResolveConfirm = async () => {
   await resolveFormRef.value?.validate()
   resolveLoading.value = true
+  const isDeferred = resolveForm.solution === 'DEFERRED'
   try {
     selectedBug.value = await resolveBug(selectedBug.value.id, {
       solution: resolveForm.solution,
@@ -921,11 +950,45 @@ const handleResolveConfirm = async () => {
       remark: resolveForm.remark || undefined,
     })
     resolveVisible.value = false
-    message.success('Bug已解决，等待验证')
+    message.success(isDeferred ? 'Bug已标记为延期处理' : 'Bug已解决，等待验证')
   } catch (e) {
     message.error(e.message || '操作失败')
   } finally {
     resolveLoading.value = false
+  }
+}
+
+const activateVisible = ref(false)
+const activateLoading = ref(false)
+const activateTarget = ref(null)
+const activateState = reactive({ assigneeId: undefined, reason: '' })
+
+const openActivateModal = record => {
+  const bug = record || selectedBug.value
+  if (!bug) return
+  activateTarget.value = bug
+  activateState.assigneeId = undefined
+  activateState.reason = ''
+  activateVisible.value = true
+}
+
+const handleActivateConfirm = async () => {
+  const bug = activateTarget.value
+  if (!bug) return
+  activateLoading.value = true
+  try {
+    await reopenBug(bug.id, {
+      assigneeId: activateState.assigneeId || undefined,
+      reason: activateState.reason?.trim() || undefined,
+    })
+    activateVisible.value = false
+    message.success('Bug已激活，状态变为待修复')
+    loadBugs()
+    if (selectedBug.value?.id === bug.id) selectedBug.value = await getBugById(bug.id)
+  } catch (e) {
+    message.error(e.message || '激活失败')
+  } finally {
+    activateLoading.value = false
   }
 }
 
