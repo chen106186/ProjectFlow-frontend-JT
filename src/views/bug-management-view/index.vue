@@ -59,7 +59,7 @@
               </template>
               <template v-else-if="column.dataIndex === 'status'">
                 <a-tag :color="statusColors[text]">{{ statusLabels[text] || text }}</a-tag>
-                <a-tag v-if="record.reopened" color="purple">已重新激活</a-tag>
+                <a-tag v-if="isReopenedBug(record)" color="purple">已重新激活</a-tag>
               </template>
               <template v-else-if="column.dataIndex === 'solution'">
                 <a-tag v-if="record.solution" :color="solutionTagColor(record.solution)">{{ resolveSolutionLabels[record.solution] || record.solution }}</a-tag>
@@ -123,7 +123,7 @@
                   </template>
                   <template v-else-if="column.dataIndex === 'status'">
                     <a-tag :color="statusColors[text]">{{ statusLabels[text] || text }}</a-tag>
-                    <a-tag v-if="record.reopened" color="purple">已重新激活</a-tag>
+                    <a-tag v-if="isReopenedBug(record)" color="purple">已重新激活</a-tag>
                   </template>
                   <template v-else-if="column.dataIndex === 'solution'">
                     <a-tag v-if="record.solution" :color="solutionTagColor(record.solution)">{{ resolveSolutionLabels[record.solution] || record.solution }}</a-tag>
@@ -555,6 +555,7 @@ const isClosedBug = bug => {
 
 const isResolvedBug = bug => bug?.status === 'PENDING_VERIFY' || bug?.status === '待验证' || bug?.statusCode === 'PENDING_VERIFY'
 const isDeferredBug = bug => bug?.status === 'DEFERRED' || bug?.status === '已延期' || bug?.statusCode === 'DEFERRED'
+const isReopenedBug = bug => bug.status === 'PENDING_FIX' && (bug.reopened === true || Boolean(bug.solution))
 const isBugCreator = bug => Boolean(currentUserId.value) && String(bug?.creatorId) === String(currentUserId.value)
 
 const OPERATION_LABELS = {
