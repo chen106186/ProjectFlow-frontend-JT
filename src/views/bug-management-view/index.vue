@@ -59,6 +59,7 @@
               </template>
               <template v-else-if="column.dataIndex === 'status'">
                 <a-tag :color="statusColors[text]">{{ statusLabels[text] || text }}</a-tag>
+                <a-tag v-if="record.reopened" color="purple">已重新激活</a-tag>
               </template>
               <template v-else-if="column.dataIndex === 'solution'">
                 <a-tag v-if="record.solution" :color="solutionTagColor(record.solution)">{{ resolveSolutionLabels[record.solution] || record.solution }}</a-tag>
@@ -122,6 +123,7 @@
                   </template>
                   <template v-else-if="column.dataIndex === 'status'">
                     <a-tag :color="statusColors[text]">{{ statusLabels[text] || text }}</a-tag>
+                    <a-tag v-if="record.reopened" color="purple">已重新激活</a-tag>
                   </template>
                   <template v-else-if="column.dataIndex === 'solution'">
                     <a-tag v-if="record.solution" :color="solutionTagColor(record.solution)">{{ resolveSolutionLabels[record.solution] || record.solution }}</a-tag>
@@ -516,12 +518,12 @@ const columns = [
   { title: 'Bug标题', dataIndex: 'title', width: 260, ellipsis: true },
   { title: '所属项目', dataIndex: 'projectName', width: 100, ellipsis: true },
   { title: '严重等级', dataIndex: 'priority', width: 75 },
-  { title: '状态', dataIndex: 'status', width: 75 },
-  { title: '解决方案', dataIndex: 'solution', width: 95 },
+  { title: '状态', dataIndex: 'status', width: 185 },
+  { title: '上次处理结果', dataIndex: 'solution', width: 110 },
   { title: '创建人', dataIndex: 'creatorName', width: 75, responsive: ['xxl'] },
   { title: '指定人', dataIndex: 'assigneeName', width: 75, responsive: ['xxl'] },
   { title: '创建时间', dataIndex: 'createdAt', width: 145 },
-  { title: '解决日期', dataIndex: 'resolvedDate', width: 105, responsive: ['xxl'] },
+  { title: '上次处理日期', dataIndex: 'resolvedDate', width: 115, responsive: ['xxl'] },
   { title: '操作', dataIndex: 'operation', width: 80 },
 ]
 
