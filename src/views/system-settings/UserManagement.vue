@@ -138,6 +138,9 @@
         <a-form-item label="所属部门" name="departmentId">
           <a-select v-model:value="formState.departmentId" placeholder="请选择所属部门" :options="departmentOptionsWithoutAll" />
         </a-form-item>
+        <a-form-item v-if="modalMode === 'edit' && isAdmin" label="岗位名称" name="positionName">
+          <a-input v-model:value="formState.positionName" :disabled="submitLoading" :maxlength="64" placeholder="请输入岗位名称" />
+        </a-form-item>
         <a-form-item v-if="modalMode === 'create' && isAdmin" label="角色" name="roleId">
           <a-select v-model:value="formState.roleId" placeholder="请选择角色" :options="roleOptions" allow-clear />
         </a-form-item>
@@ -208,6 +211,7 @@ import {
   deleteSystemDepartment,
   getSystemDepartments,
   getSystemRoles,
+  getSystemUser,
   getSystemUsers,
   resetSystemUserPassword,
   updateSystemDepartment,
@@ -236,6 +240,7 @@ const createDefaultFormState = () => ({
   username: '',
   realName: '',
   departmentId: undefined,
+  positionName: '',
   roleId: undefined,
   phone: '',
   email: '',
@@ -263,6 +268,7 @@ const departmentModalOpen = ref(false)
 const modalMode = ref('create')
 const departmentModalMode = ref('create')
 const editingUserId = ref(null)
+const originalPositionName = ref('')
 const editingDepartmentId = ref(null)
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -540,6 +546,8 @@ const handleDeleteDepartment = async id => {
 }
 
 const handleAdd = () => {
+  if (submitLoading.value) return
+
   modalMode.value = 'create'
   editingUserId.value = null
   Object.assign(formState, createDefaultFormState(), {
@@ -549,8 +557,8 @@ const handleAdd = () => {
   userModalOpen.value = true
 }
 
-const handleEdit = record => {
-  if (isSuperAdminUser(record)) return
+const handleEdit = async record => {
+  if (submitLoading.value || isSuperAdminUser(record)) return
 
   modalMode.value = 'edit'
   editingUserId.value = record.id
@@ -558,6 +566,7 @@ const handleEdit = record => {
     username: record.username,
     realName: record.realName,
     departmentId: record.departmentId,
+    positionName: '',
     phone: record.phone || '',
     email: record.email || '',
     password: '',
@@ -566,6 +575,20 @@ const handleEdit = record => {
   })
   formRef.value?.clearValidate()
   userModalOpen.value = true
+
+  if (isAdmin) {
+    submitLoading.value = true
+    try {
+      const user = await getSystemUser(record.id)
+      originalPositionName.value = user.positionName || ''
+      formState.positionName = originalPositionName.value
+    } catch (error) {
+      userModalOpen.value = false
+      message.error(error.message || '用户详情加载失败')
+    } finally {
+      submitLoading.value = false
+    }
+  }
 }
 
 const handleSubmit = async () => {
@@ -577,6 +600,9 @@ const handleSubmit = async () => {
       await updateSystemUser(editingUserId.value, {
         realName: formState.realName,
         departmentId: formState.departmentId,
+        positionName: isAdmin && formState.positionName !== originalPositionName.value
+          ? formState.positionName.trim()
+          : undefined,
         phone: formState.phone || undefined,
         email: formState.email || undefined,
         enabled: formState.enabled,

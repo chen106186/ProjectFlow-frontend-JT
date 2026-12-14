@@ -5,7 +5,7 @@
         <a-avatar :size="72"><UserOutlined /></a-avatar>
         <div>
           <h2>{{ profile.realName || profile.username || '-' }}</h2>
-          <p>{{ profile.positionName || profile.position || profile.roleName || '-' }}</p>
+          <p>{{ profile.positionName || profile.position || profile.postName || assignedRoleNames || profile.roleName || '-' }}</p>
         </div>
       </div>
 
@@ -21,7 +21,9 @@
 
 <script setup>
 import { UserOutlined } from '@ant-design/icons-vue'
-import { computed } from 'vue'
+import { message } from 'ant-design-vue'
+import { computed, onMounted, ref } from 'vue'
+import { getCurrentUser } from '@/api/system'
 
 const readJson = key => {
   try {
@@ -31,10 +33,21 @@ const readJson = key => {
   }
 }
 
-const profile = computed(() => ({
+const profile = ref({
   ...readJson('userInfo'),
   ...readJson('authProfile'),
-}))
+})
+
+onMounted(async () => {
+  try {
+    const currentProfile = await getCurrentUser()
+    profile.value = { ...profile.value, ...currentProfile }
+  } catch (error) {
+    message.error(error.message || '个人资料加载失败')
+  }
+})
+
+const assignedRoleNames = computed(() => profile.value.roles?.map(role => role.name).filter(Boolean).join('、'))
 
 const maskPhone = phone => {
   if (!phone) {
@@ -49,7 +62,7 @@ const profileItems = computed(() => [
   { label: '姓名', value: profile.value.realName || profile.value.name },
   { label: '工号', value: profile.value.jobNo || profile.value.employeeNo || profile.value.employeeNumber || profile.value.workNo },
   { label: '部门', value: profile.value.departmentName || profile.value.department },
-  { label: '岗位', value: profile.value.positionName || profile.value.position || profile.value.postName },
+  { label: '岗位', value: assignedRoleNames.value },
   { label: '邮箱', value: profile.value.email },
   { label: '手机', value: maskPhone(profile.value.phone || profile.value.mobile) },
   { label: '入职日期', value: profile.value.entryDate || profile.value.hireDate },
