@@ -98,7 +98,7 @@
               <a-select v-model:value="taskPersonFilter" :options="taskPersonOptions" style="min-width:7.5rem" />
             </a-space>
           </div>
-          <a-table row-key="id" class="project-task-table" :columns="taskColumns" :data-source="filteredTaskDisplayRows" :loading="taskLoading" :pagination="false" size="small" :scroll="{ x: 1390, y: 500 }">
+          <a-table row-key="id" class="project-task-table" :columns="taskColumns" :data-source="filteredTaskDisplayRows" :loading="taskLoading" :pagination="false" size="small" :scroll="{ x: 1390 }">
             <template #bodyCell="{ column, record, text }">
               <a-button v-if="column.dataIndex === 'name'" type="link" @click="emit('view-task', record)">{{ text }}</a-button>
               <a-tag v-else-if="column.dataIndex === 'priority'" :color="priorityColorMap[record.priorityCode] || 'default'">{{ text }}</a-tag>
@@ -130,7 +130,7 @@
               <a-select v-model:value="bugAssigneeFilter" :options="bugAssigneeOptions" />
             </a-space>
           </div>
-          <a-table row-key="id" class="project-bug-table" :columns="bugColumns" :data-source="bugRows" :loading="bugLoading" :pagination="false" size="small" :scroll="{ x: 840, y: 500 }">
+          <a-table row-key="id" class="project-bug-table" :columns="bugColumns" :data-source="bugRows" :loading="bugLoading" :pagination="false" size="small" :scroll="{ x: 840 }">
             <template #bodyCell="{ column, record, text }">
               <span v-if="column.dataIndex === 'bugNo'" class="bug-no">{{ text ? '#' + String(text).padStart(3, '0') : '-' }}</span>
               <a-button v-else-if="column.dataIndex === 'title'" type="link" @click="emit('view-bug', record)">{{ text }}</a-button>
@@ -163,7 +163,7 @@
             <a-button @click="handleResetReportFilter">重置</a-button>
           </a-form>
 
-          <a-table row-key="id" class="project-report-table" :columns="reportColumns" :data-source="filteredReportRows" :loading="reportLoading" :pagination="false" :scroll="{ x: 1040, y: 500 }" :custom-row="getReportCustomRow">
+          <a-table row-key="id" class="project-report-table" :columns="reportColumns" :data-source="filteredReportRows" :loading="reportLoading" :pagination="false" :scroll="{ x: 1040 }" :custom-row="getReportCustomRow">
             <template #bodyCell="{ column, record, text }">
               <a-button v-if="column.dataIndex === 'title'" type="link" @click.stop="emit('view-report', record)">{{ text }}</a-button>
               <a-tag v-else-if="column.dataIndex === 'status'" color="green">{{ text }}</a-tag>
@@ -201,7 +201,7 @@
               <strong>{{ item.count }}</strong>
             </button>
           </div>
-          <a-table row-key="id" class="project-document-table" :row-selection="documentRowSelection" :columns="documentColumns" :data-source="pagedDocumentRows" :loading="documentLoading" :pagination="false" :scroll="{ x: 1040, y: 200 }">
+          <a-table row-key="id" class="project-document-table" :row-selection="documentRowSelection" :columns="documentColumns" :data-source="pagedDocumentRows" :loading="documentLoading" :pagination="false" :scroll="{ x: 1040 }">
             <template #bodyCell="{ column, record }">
               <template v-if="column.dataIndex === 'name'">
                 <button type="button" class="document-name" :class="{ 'document-name--folder': record.isFolder, 'document-name--child': record.isChildFile }" @click="record.isFolder ? emit('toggle-folder', record) : emit('download-document', record)">
@@ -520,9 +520,10 @@ defineExpose({
 
 <style scoped>
 .project-detail-tabs {
-  min-height: 520px;
-  overflow: visible;
-  background: transparent;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .project-tabs {
@@ -552,25 +553,21 @@ defineExpose({
 }
 
 .project-detail__layout {
+  display: flex;
   flex: 1;
-  min-height: 0;
-  overflow: visible;
+  min-width: 0;
 }
 
 .project-detail__left {
+  flex: 1;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip;
   background: #fff;
   border-radius: 8px;
 }
 
 .project-detail__main {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
   min-width: 0;
-  min-height: 0;
-  overflow: hidden;
   background: #fff;
 }
 
@@ -585,10 +582,7 @@ defineExpose({
 }
 
 .operation-lifecycle-card :deep(.ant-card-body) {
-  max-height: 500px;
   padding: 18px 16px 4px;
-  overflow-x: hidden;
-  overflow-y: auto;
 }
 
 .operation-lifecycle-card__title {
@@ -609,11 +603,7 @@ defineExpose({
 .operation-timeline__time { margin-top: 2px; color: #bfbfbf; font-size: 11px; }
 
 .detail-panel {
-  flex: 1;
-  height: 100%;
-  min-height: 0;
   padding: 14px;
-  overflow: auto;
 }
 
 .detail-panel h3 {
@@ -642,13 +632,6 @@ defineExpose({
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.project-bug-table :deep(.ant-table-body),
-.project-task-table :deep(.ant-table-body),
-.project-report-table :deep(.ant-table-body),
-.project-document-table :deep(.ant-table-body) {
-  height: 200px;
-  overflow-y: auto !important;
-}
 .detail-list-pagination {
   display: flex;
   justify-content: flex-end;

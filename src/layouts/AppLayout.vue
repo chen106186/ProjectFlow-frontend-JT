@@ -131,6 +131,7 @@
               {
                 'app-content__body--fixed': route.meta.isBugPage || route.meta.isProjectPage,
                 'app-content__body--fixed-list': isFixedListPage,
+                'app-content__body--project-detail': route.meta.projectView === 'detail' || route.name === 'ExecutionProjectDetail',
                 'app-content__body--project-form': route.name === 'ManagementProjectCreate' || route.name === 'ManagementProjectEdit',
               },
             ]"
@@ -1111,6 +1112,10 @@ const handleUserMenuClick = ({ key }) => {
 .app-content__body--fixed {
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+.app-content__body.app-content__body--project-detail {
+  padding-bottom: 20px;
 }
 
 .app-content__body--fixed-list {

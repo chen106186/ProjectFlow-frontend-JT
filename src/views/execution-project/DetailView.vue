@@ -107,7 +107,7 @@
             <a-select v-model:value="taskAssigneeFilter" :options="personFilterOptions" />
           </a-space>
         </div>
-        <a-table row-key="id" class="project-task-table" :columns="taskColumns" :data-source="filteredTaskRows" :loading="taskLoading" :pagination="false" size="small" :scroll="{ x: 1390, y: 500 }">
+        <a-table row-key="id" class="project-task-table" :columns="taskColumns" :data-source="filteredTaskRows" :loading="taskLoading" :pagination="false" size="small" :scroll="{ x: 1390 }">
           <template #bodyCell="{ column, record, text }">
             <a-button v-if="column.dataIndex === 'name'" type="link" @click="handleTaskDetail(record)">{{ text }}</a-button>
             <a-tag v-else-if="column.dataIndex === 'priority'" :color="getTaskPriorityColor(record.priorityCode)">{{ text }}</a-tag>
@@ -135,7 +135,7 @@
             <a-select v-model:value="bugStatusFilter" :options="bugStatusFilters" /><a-select v-model:value="bugAssigneeFilter" :options="personFilterOptions" />
           </a-space>
         </div>
-        <a-table row-key="id" class="project-bug-table" :columns="bugColumns" :data-source="bugRows" :loading="bugLoading" :pagination="false" size="small" :scroll="{ x: 840, y: 500 }">
+        <a-table row-key="id" class="project-bug-table" :columns="bugColumns" :data-source="bugRows" :loading="bugLoading" :pagination="false" size="small" :scroll="{ x: 840 }">
           <template #bodyCell="{ column, record, text }">
             <span v-if="column.dataIndex === 'bugNo'" class="bug-no">{{ text ? '#' + String(text).padStart(3, '0') : '-' }}</span>
             <a-button v-else-if="column.dataIndex === 'title'" type="link" @click="handleBugDetail(record)">{{ text }}</a-button>
@@ -157,7 +157,7 @@
           <a-form-item><a-range-picker v-model:value="reportFilter.dateRange" value-format="YYYY-MM-DD" /></a-form-item>
           <a-button @click="handleResetReportFilter">重置</a-button>
         </a-form>
-        <a-table row-key="id" class="project-report-table" :columns="reportColumns" :data-source="filteredReportRows" :loading="reportLoading" :pagination="false" :scroll="{ x: 1040, y: 500 }" :custom-row="getReportCustomRow">
+        <a-table row-key="id" class="project-report-table" :columns="reportColumns" :data-source="filteredReportRows" :loading="reportLoading" :pagination="false" :scroll="{ x: 1040 }" :custom-row="getReportCustomRow">
           <template #bodyCell="{ column, record, text }">
             <a-button v-if="column.dataIndex === 'title'" type="link" @click.stop="handleViewReport(record)">{{ text }}</a-button>
             <a-tag v-else-if="column.dataIndex === 'status'" color="green">{{ text }}</a-tag>
@@ -193,7 +193,7 @@
             <strong>{{ item.count }}</strong>
           </button>
         </div>
-        <a-table row-key="id" class="project-document-table" :row-selection="documentRowSelection" :columns="documentColumns" :data-source="pagedDocumentRows" :loading="documentLoading" :pagination="false" :scroll="{ x: 1040, y: 200 }">
+        <a-table row-key="id" class="project-document-table" :row-selection="documentRowSelection" :columns="documentColumns" :data-source="pagedDocumentRows" :loading="documentLoading" :pagination="false" :scroll="{ x: 1040 }">
           <template #bodyCell="{ column, record }">
             <template v-if="column.dataIndex === 'name'">
               <button type="button" class="document-name" :class="{ 'document-name--folder': record.isFolder, 'document-name--child': record.isChildFile }" @click="record.isFolder ? handleToggleFolder(record) : handleDownloadDocument(record)">
@@ -1599,12 +1599,11 @@ onMounted(async () => {
 
 <style scoped>
 .execution-detail {
+  display: flex;
+  flex-direction: column;
   width: min(var(--app-content-max-width), 100%);
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
   margin: 0 auto;
-  overflow-x: hidden;
-  overflow-y: auto;
   color: #262626;
 }
 .execution-detail__heading { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
@@ -1627,11 +1626,11 @@ onMounted(async () => {
 .summary-metrics span { color: #8c8c8c; font-size: 12px; }
 .summary-metrics strong { font-size: 18px; }
 .summary-metrics .danger { color: #ff4d4f; }
-.execution-detail-layout { min-width: 0; }
-.execution-detail-card { min-width: 0; min-height: 560px; overflow: hidden; background: #fff; border-radius: 8px; }
+.execution-detail-layout { display: flex; flex: 1; min-width: 0; }
+.execution-detail-card { flex: 1; min-width: 0; overflow: clip; background: #fff; border-radius: 8px; }
 .operation-lifecycle-card { border: 1px solid #edf0f3; box-shadow: 0 1px 4px rgb(0 0 0 / 4%); }
 .operation-lifecycle-card :deep(.ant-card-head) { min-height: 44px; padding: 0 18px; }
-.operation-lifecycle-card :deep(.ant-card-body) { max-height: 500px; padding: 18px 16px 4px; overflow-x: hidden; overflow-y: auto; }
+.operation-lifecycle-card :deep(.ant-card-body) { padding: 18px 16px 4px; }
 .operation-lifecycle-card__title { font-size: 14px; font-weight: 600; }
 .operation-lifecycle-timeline { min-width: 0; margin-top: 4px; }
 .operation-lifecycle-timeline :deep(.ant-timeline-item-tail) { border-inline-start-color: #e0e7ef; }
@@ -1643,19 +1642,12 @@ onMounted(async () => {
 .execution-tabs { display: flex; gap: 44px; height: 44px; padding-left: 8px; }
 .execution-tabs button { display: inline-flex; gap: 7px; align-items: center; height: 44px; padding: 0 7px; color: #1f1f1f; background: transparent; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
 .execution-tabs button.active { color: #1677ff; border-bottom-color: #1677ff; }
-.execution-tab-panel { min-height: 530px; padding: 14px; overflow: visible; }
+.execution-tab-panel { padding: 14px; }
 .execution-tab-panel h3 { margin: 0 0 12px; }
 .gantt-panel { padding: 12px; }
 .execution-stat-row, .risk-grid, .bug-summary, .document-categories { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
 .execution-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
 .bug-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.project-bug-table :deep(.ant-table-body),
-.project-task-table :deep(.ant-table-body),
-.project-report-table :deep(.ant-table-body),
-.project-document-table :deep(.ant-table-body) {
-  height: 200px;
-  overflow-y: auto !important;
-}
 .detail-list-pagination {
   display: flex;
   justify-content: flex-end;

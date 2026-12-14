@@ -1890,8 +1890,8 @@ const handleDeleteReport = async record => {
 </script>
 
 <style scoped>
-.project-page { min-height: 100%; width: min(var(--app-content-max-width), 100%); margin: 0 auto; overflow: visible; color: #262626; }
-.project-page--list { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+.project-page { display: flex; flex-direction: column; min-height: 100%; width: min(var(--app-content-max-width), 100%); margin: 0 auto; overflow: visible; color: #262626; }
+.project-page--list { height: 100%; min-height: 0; overflow: hidden; }
 .project-filter, .project-list { border: 1px solid #edf0f3; box-shadow: 0 2px 8px rgb(0 0 0 / 3%); }
 .project-filter { flex: 0 0 auto; margin-bottom: 16px; }
 .project-filter :deep(.ant-card-body) { padding: 16px 18px 2px; }
@@ -1918,7 +1918,7 @@ const handleDeleteReport = async record => {
 .table-link { max-width: 100%; padding: 0; overflow: hidden; border: 0; background: transparent; color: #252b36; font: inherit; font-weight: 500; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .table-link:hover { color: #007aff; }
 .table-link:focus-visible { outline: 2px solid #007aff; outline-offset: 3px; border-radius: 3px; }
-.project-detail { min-height: 100%; overflow: visible; }
+.project-detail { display: flex; flex: 1; flex-direction: column; }
 .project-detail__heading { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
 .project-detail__heading :deep(.ant-tag) { padding: 6px 14px; font-size: 16px; }
 .project-tabs { display: flex; gap: 44px; height: 44px; padding-left: 8px; }
