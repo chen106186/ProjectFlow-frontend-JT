@@ -1,3 +1,12 @@
+export const canViewDevelopmentTasksByRole = profile =>
+  Boolean(profile.roles?.some(role => role.code === 'LEADER' || role.name === '部门领导' || role.name === '项目经理'))
+
+export const isDevelopmentTaskViewerOnly = profile => {
+  if (!canViewDevelopmentTasksByRole(profile)) return false
+  return !profile.permissions?.includes('task') && !profile.menus?.some(menu =>
+    menu.code === 'task' || menu.path?.replace(/\/+$/, '') === '/tasks/development')
+}
+
 export const isAdminProfile = profile => {
   if (!profile) return false
 
@@ -24,6 +33,9 @@ export const canReviewRequirement = (requirement, profile = getStoredProfile()) 
   Boolean(requirement && profile.id != null && (isAdminProfile(profile)
     || (requirement.reviewerId != null && String(requirement.reviewerId) === String(profile.id))
     || (requirement.reviewerId == null && String(requirement.createdBy) === String(profile.id))))
+
+export const canViewAllDailyReports = profile =>
+  canViewAllStatistics(profile) || Boolean(profile?.roles?.some(role => role.code?.toUpperCase() === 'LEADER'))
 
 export const canViewAllStatistics = profile => {
   if (!profile) return false

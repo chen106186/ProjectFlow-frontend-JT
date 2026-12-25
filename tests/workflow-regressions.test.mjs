@@ -1,11 +1,37 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canEditRequirement, canReviewRequirement, canViewAllStatistics, getStoredProfile, isAdminProfile } from '../src/utils/authScope.js'
+import { canEditRequirement, canReviewRequirement, canViewAllDailyReports, canViewAllStatistics, canViewDevelopmentTasksByRole, getStoredProfile, isAdminProfile, isDevelopmentTaskViewerOnly } from '../src/utils/authScope.js'
 import { getNoticeRoute } from '../src/utils/noticeNavigation.js'
 import { fetchAllPages } from '../src/utils/pagination.js'
-import { buildBugFilters } from '../src/utils/exportFilters.js'
+import { buildBugFilters, buildTaskFilters } from '../src/utils/exportFilters.js'
 import { deliveryProjectIds } from '../src/utils/deliveryProjects.js'
 import { workhubProjectOptions, workhubRootProjectId } from '../src/utils/workhubProjects.js'
+
+test('leader can filter daily reports without gaining global statistics access', () => {
+  const profile = { roles: [{ name: '研发' }, { code: 'LEADER' }] }
+  assert.equal(canViewAllDailyReports(profile), true)
+  assert.equal(canViewAllStatistics(profile), false)
+  assert.equal(canViewAllDailyReports({ roles: [{ name: '项目经理' }] }), false)
+  assert.equal(canViewAllDailyReports({ roles: [{ code: 'ADMIN' }] }), true)
+  assert.equal(canViewAllDailyReports({ permissions: ['data:view:all'] }), true)
+})
+
+test('department leaders and project managers can view development tasks across assignees', () => {
+  const developer = { name: '研发' }
+  assert.equal(canViewDevelopmentTasksByRole({ roles: [developer] }), false)
+  assert.equal(canViewDevelopmentTasksByRole({ roles: [developer, { name: '部门经理' }] }), false)
+  for (const role of [{ code: 'LEADER' }, { name: '部门领导' }, { name: '项目经理' }]) {
+    const roles = [developer, role]
+    assert.equal(canViewDevelopmentTasksByRole({ roles }), true)
+    assert.equal(isDevelopmentTaskViewerOnly({ roles }), true)
+    assert.equal(isDevelopmentTaskViewerOnly({ roles, permissions: ['task'] }), false)
+    assert.equal(isDevelopmentTaskViewerOnly({ roles, menus: [{ path: '/tasks/development' }] }), false)
+  }
+  const context = { routeName: 'DevelopmentTasks', userId: 11 }
+  assert.deepEqual(buildTaskFilters({}, context), { roleName: '开发' })
+  assert.deepEqual(buildTaskFilters({ assigneeId: 22 }, context), { roleName: '开发', assigneeId: 22 })
+  assert.deepEqual(buildTaskFilters({}, { ...context, routeName: 'PersonalTasks' }), { assigneeId: 11 })
+})
 
 test('requirement creator edits while the assigned reviewer reviews', () => {
   const requirement = { createdBy: 11, reviewerId: 22 }

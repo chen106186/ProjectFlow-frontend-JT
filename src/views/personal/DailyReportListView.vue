@@ -17,7 +17,7 @@
               @press-enter="handleSearch"
             />
           </label>
-          <label v-if="canViewAllReports" class="daily-filter-item">
+          <label v-if="showReporterFilter" class="daily-filter-item">
             <span>提交人</span>
             <a-select
               v-model:value="filters.reporterId"
@@ -114,8 +114,8 @@ import { useRouter } from 'vue-router'
 
 import { fetchDailyReports, listDailyReportFiles } from '@/api/dailyReports'
 import { downloadProjectFile } from '@/api/managementProject'
-import { getUserList } from '@/api/system'
-import { getStoredProfile, isAdminProfile } from '@/utils/authScope'
+import { getAllUsers } from '@/api/system'
+import { canViewAllDailyReports, getStoredProfile, isAdminProfile } from '@/utils/authScope'
 import { formatDateTime } from '@/utils/dateTime'
 import DailyReportCalendarPanel from './DailyReportCalendarPanel.vue'
 
@@ -158,7 +158,7 @@ const columns = [
 const profile = JSON.parse(localStorage.getItem('authProfile') || '{}')
 const currentProfile = getStoredProfile()
 const hasRole = code => (profile.roles || []).some(role => String(role?.code || '').toUpperCase() === code)
-const canViewAllReports = computed(() => hasRole('GMO'))
+const showReporterFilter = ref(canViewAllDailyReports(currentProfile))
 const hideCalendar = computed(() => hasRole('GMO'))
 const canEditSelectedReport = computed(() => {
   const report = selectedReport.value
@@ -179,8 +179,7 @@ onMounted(async () => {
 
 async function loadUsers() {
   try {
-    const result = await getUserList({ pageNo: 1, pageSize: 200 })
-    users.value = result.records || []
+    users.value = await getAllUsers()
   } catch {
     users.value = []
   }
@@ -202,6 +201,10 @@ async function loadReports() {
       ...report,
       reporterName: report.reporterName || userNames.value[report.reporterId] || '-',
     }))
+    const referenceId = currentProfile.id ?? reports.value[0]?.reporterId
+    if (reports.value.some(report => report.reporterId != null && String(report.reporterId) !== String(referenceId))) {
+      showReporterFilter.value = true
+    }
     paginationState.total = result.total || 0
   } finally {
     loading.value = false

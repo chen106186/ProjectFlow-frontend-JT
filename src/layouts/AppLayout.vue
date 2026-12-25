@@ -168,6 +168,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { getNotices, getUnreadCount, markNoticeRead } from '@/api/notices'
 import { getCurrentUser } from '@/api/system'
+import { canViewDevelopmentTasksByRole } from '@/utils/authScope'
 import { getNoticeRoute, noticeReadEvent, notifyNoticeRead } from '@/utils/noticeNavigation'
 
 const route = useRoute()
@@ -350,6 +351,7 @@ const normalizeMenuPath = path => {
 }
 
 const canAccess = item => {
+  if (item.path === '/tasks/development' && canViewDevelopmentTasksByRole(authProfile.value)) return true
   if (!item?.accessCodes?.length) {
     return true
   }

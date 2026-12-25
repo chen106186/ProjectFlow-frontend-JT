@@ -132,12 +132,12 @@
         <a-card class="prototype-card list-card task-list-card" :bordered="false" :loading="taskListLoading">
           <div class="list-toolbar">
             <a-space>
-              <a-button v-if="isTaskModule" type="primary" @click="openTaskModal('create')">
+              <a-button v-if="isTaskModule && !taskReadOnly" type="primary" @click="openTaskModal('create')">
                 <template #icon><PlusOutlined /></template>
                 新建任务
               </a-button>
               <a-button v-if="route.name === 'AllTasks'" @click="router.push({ name: 'TaskBatchCreate' })">批量创建任务</a-button>
-              <a-button :loading="exporting" @click="exportRows('tasks', getTaskFilters(), 'tasks.xlsx')">导出任务</a-button>
+              <a-button v-if="!taskReadOnly" :loading="exporting" @click="exportRows('tasks', getTaskFilters(), 'tasks.xlsx')">导出任务</a-button>
             </a-space>
             <div class="task-list__display">
               <template v-if="taskDisplayMode === 'group'">
@@ -176,7 +176,7 @@
                   <td v-if="!isTaskModule">{{ record.planEnd }}</td>
                   <td>{{ record.actualEnd }}</td>
                   <td v-if="isTaskModule">{{ record.createdAt }}</td>
-                  <td>
+                  <td v-if="!taskReadOnly">
                     <a-space :size="4">
                       <button class="icon-link" type="button" title="编辑任务" @click="openTaskModal('edit', record)"><EditOutlined /></button>
                       <a-popconfirm v-if="!isPersonalTasks" title="确认删除该任务?" ok-text="删除" cancel-text="取消" @confirm="handleDeleteTask(record)">
@@ -224,7 +224,7 @@
                       <td v-if="!isTaskModule">{{ record.planEnd }}</td>
                       <td>{{ record.actualEnd }}</td>
                       <td v-if="isTaskModule">{{ record.createdAt }}</td>
-                      <td>
+                      <td v-if="!taskReadOnly">
                         <a-space :size="4">
                           <button class="icon-link" type="button" title="编辑任务" @click="openTaskModal('edit', record)"><EditOutlined /></button>
                           <a-popconfirm v-if="!isPersonalTasks" title="确认删除该任务?" ok-text="删除" cancel-text="取消" @confirm="handleDeleteTask(record)">
@@ -748,7 +748,7 @@ import { useExport } from '@/composables/useExport'
 import { buildBugFilters, buildTaskFilters } from '@/utils/exportFilters'
 import { formatDateTime } from '@/utils/dateTime'
 import { OPERATION_ACTIONS, OPERATION_MODULES, recordOperationLog } from '@/utils/operationLog'
-import { canViewAllStatistics, getStoredProfile } from '@/utils/authScope'
+import { canViewAllStatistics, getStoredProfile, isDevelopmentTaskViewerOnly } from '@/utils/authScope'
 
 const route = useRoute()
 const router = useRouter()
@@ -826,9 +826,10 @@ const bugFilter = ref({
   creatorId: undefined,
   assigneeId: undefined,
 })
-const taskFilter = ref({
+const taskFilter = ref({})
+const createTaskFilter = projectId => ({
   keyword: '',
-  projectId: route.query.projectId ? Number(route.query.projectId) : undefined,
+  projectId: projectId ? Number(projectId) : undefined,
   assigneeId: undefined,
   priority: undefined,
   status: undefined,
@@ -874,6 +875,7 @@ const isPersonalDaily = computed(() => route.name === 'PersonalDaily')
 const isPersonalStatistics = computed(() => route.name === 'PersonalStatistics')
 const taskModuleRouteNames = ['AllTasks', 'DevelopmentTasks', 'TestingTasks']
 const isTaskModule = computed(() => taskModuleRouteNames.includes(route.name))
+const taskReadOnly = computed(() => route.name === 'DevelopmentTasks' && isDevelopmentTaskViewerOnly(getStoredProfile()))
 const currentTaskRole = computed(() => (route.name === 'TestingTasks' ? '测试' : '开发'))
 const taskModalTitle = computed(() => {
   if (taskModalMode.value === 'create') return '新建任务'
@@ -1029,6 +1031,7 @@ watch(
   () => route.name,
   name => {
     if (name === 'PersonalTasks' || taskModuleRouteNames.includes(name)) {
+      taskFilter.value = createTaskFilter(route.query.projectId)
       taskCurrentPage.value = 1
       fetchTaskModuleData()
     }
@@ -1621,14 +1624,7 @@ const handleTaskSearch = () => {
 
 
 const handleTaskReset = () => {
-  taskFilter.value = {
-    keyword: '',
-    projectId: undefined,
-    assigneeId: undefined,
-    priority: undefined,
-    status: undefined,
-    plannedEndDate: undefined,
-  }
+  taskFilter.value = createTaskFilter()
   taskCurrentPage.value = 1
   loadTasks()
 }
@@ -2103,7 +2099,10 @@ const taskModuleColumns = [
   { title: '创建时间', dataIndex: 'createdAt', width: 170 },
   { title: '操作', dataIndex: 'operation', fixed: 'right', width: 100 },
 ]
-const taskTableColumns = computed(() => isTaskModule.value ? taskModuleColumns : personalTaskColumns)
+const taskTableColumns = computed(() => {
+  if (!isTaskModule.value) return personalTaskColumns
+  return taskReadOnly.value ? taskModuleColumns.filter(column => column.dataIndex !== 'operation') : taskModuleColumns
+})
 
 const personalBugColumns = [
   { title: '编号', dataIndex: 'code', width: 80 },
